@@ -65,18 +65,27 @@
   $: editionLabel = edition === "unknown" ? "" : $_(`home.editions.${edition}`);
 </script>
 
-<div class="flex flex-col min-h-full">
+<div class="flex min-h-full flex-col">
+  <!-- The cover: a thick banner from the top edge of the window, as the cover of
+       Soplos ISO Builder 3.0. The window buttons float over its top right. -->
   <div
-    class="rounded px-5 py-4 mb-3.5 flex flex-col items-center text-center border border-border"
-    style="background: linear-gradient(rgba(20, 20, 22, 0.55), rgba(20, 20, 22, 0.82)),
-      url('/assets/hero/welcome-live-background.jpg'); background-size: cover; background-position: center;"
+    class="shrink-0 px-7 pt-12 pb-7 border-b border-border flex flex-col items-center text-center"
+    style="background-color: #141416;
+      background-image:
+        linear-gradient(to right, #141416 0%, transparent 18%, transparent 82%, #141416 100%),
+        linear-gradient(rgba(20, 20, 22, 0.5), rgba(20, 20, 22, 0.92)),
+        url('/assets/hero/welcome-live-background.jpg');
+      background-size: 100% 100%, 100% 100%, clamp(780px, 72%, 980px) auto;
+      background-position: center, center, center center;
+      background-repeat: no-repeat;"
+    data-tauri-drag-region
   >
-    <img src="/assets/icons/soplos-logo.png" alt="Soplos" class="w-12 h-12 object-contain mb-1.5" />
-    <h2 class="text-[1.4rem] font-bold text-white mb-0.5">{$_("home.title")}</h2>
+    <img src="/assets/icons/soplos-logo.png" alt="Soplos" class="w-14 h-14 object-contain mb-2" data-tauri-drag-region />
+    <h1 class="text-[1.6rem] font-bold text-white drop-shadow-sm" data-tauri-drag-region>{$_("home.title")}</h1>
     {#if editionLabel}
-      <p class="text-[0.85rem] mb-1.5 font-semibold" style="color: #ffb27a;">{editionLabel}</p>
+      <p class="text-[0.9rem] mt-0.5 font-semibold" style="color: #ffb27a;" data-tauri-drag-region>{editionLabel}</p>
     {/if}
-    <p class="text-white/85 text-[0.8rem] leading-snug max-w-[540px] mb-3.5">
+    <p class="text-white/85 text-[0.84rem] leading-snug max-w-[560px] mt-2 mb-4 drop-shadow-sm" data-tauri-drag-region>
       {$_("home.description")}
     </p>
     <div class="flex flex-wrap items-center justify-center gap-2.5">
@@ -95,21 +104,23 @@
     </div>
   </div>
 
-  <div class="grid grid-cols-2 gap-3.5 mb-3.5">
-    {#each system as item}
-      <SystemCard icon={item.icon} label={item.label} value={item.value} />
-    {/each}
-  </div>
+  <div class="flex flex-1 flex-col gap-3.5 p-7">
+    <div class="grid grid-cols-2 gap-3.5">
+      {#each system as item}
+        <SystemCard icon={item.icon} label={item.label} value={item.value} />
+      {/each}
+    </div>
 
-  <div class="flex flex-wrap items-center justify-center gap-2.5 mt-auto">
-    {#each links as link}
-      <button
-        class="flex items-center gap-2 px-4 py-2 rounded border border-border text-text hover:bg-surface hover:text-text-bright text-[0.88rem] transition-colors"
-        on:click={() => open(link.url)}
-      >
-        <svelte:component this={link.icon} size={16} />
-        <span>{link.label}</span>
-      </button>
-    {/each}
+    <div class="flex flex-wrap items-center justify-center gap-2.5 mt-auto">
+      {#each links as link}
+        <button
+          class="flex items-center gap-2 px-4 py-2 rounded border border-border text-text hover:bg-surface hover:text-text-bright text-[0.88rem] transition-colors"
+          on:click={() => open(link.url)}
+        >
+          <svelte:component this={link.icon} size={16} />
+          <span>{link.label}</span>
+        </button>
+      {/each}
+    </div>
   </div>
 </div>

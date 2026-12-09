@@ -9,7 +9,7 @@
   import WindowControls from "./components/WindowControls.svelte";
   import AboutDialog from "./components/AboutDialog.svelte";
   import RescueNotes from "./components/RescueNotes.svelte";
-  import PageHero from "./components/PageHero.svelte";
+  import Hero from "./components/Hero.svelte";
   import { modalDepth, showNotes } from "./lib/ui";
   import { Eye } from "lucide-svelte";
   import Home from "./views/Home.svelte";
@@ -135,15 +135,13 @@
     <div class="absolute right-2 top-[5px] z-40"><WindowControls {maximized} /></div>
   {/if}
 
-
   <div class="flex-1 flex flex-col overflow-hidden min-w-0">
-    <!-- No page has a top bar: the strip over the content holds the window
-         buttons and moves the window. -->
-    {#if frameless || notesAvailable}
-      <div class="h-7 shrink-0 flex items-center justify-end gap-2 {frameless ? 'pr-[116px]' : 'pr-7'}" data-tauri-drag-region>
+    <!-- Home has its own thick cover; the other pages have the thin banner. -->
+    {#if active !== "home"}
+      <Hero title={activeTab.title} icon={activeTab.icon}>
         {#if notesAvailable}
           <button
-            class="flex items-center gap-1.5 rounded-md border bg-surface px-[9px] py-0.5 text-[0.78rem] hover:bg-surface-2 {$showNotes ? 'border-primary text-primary' : 'border-border text-text'}"
+            class="flex items-center gap-1.5 rounded-md border bg-black/45 px-[9px] py-1 text-[0.78rem] hover:bg-black/60 {$showNotes ? 'border-primary text-primary' : 'border-white/25 text-white'}"
             aria-pressed={$showNotes}
             title="{$_('sidebar.notes')} (Ctrl+I)"
             on:click={() => showNotes.update((v) => !v)}
@@ -152,12 +150,9 @@
             {$_("sidebar.notes")}
           </button>
         {/if}
-      </div>
+      </Hero>
     {/if}
-    <div id="main-scroll" class="content-scroll flex-1 overflow-y-auto p-7 {frameless || notesAvailable ? 'pt-0' : ''}">
-      {#if active !== "home"}
-        <PageHero title={activeTab.title} icon={activeTab.icon} />
-      {/if}
+    <div id="main-scroll" class="content-scroll flex-1 overflow-y-auto {active === 'home' ? '' : 'p-7'}">
       {#key reloadKey}
         {#if notesAvailable && $showNotes}
           <div class="grid gap-4 items-start min-[900px]:grid-cols-[minmax(0,1fr)_290px]">

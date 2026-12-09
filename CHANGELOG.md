@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [3.0.0-1] - 2026-12-09
+
+### Fixed
+
+- In virtual machines, with WebKitGTK 2.54 the window showed only the parts that changed, in pieces and flickering. Turning off the DMA-BUF renderer of WebKitGTK, which kept the window from staying blank on virtual GPUs, is what triggers this in 2.54. The renderer now stays on and uses shared memory instead of the graphics card (`WEBKIT_DMABUF_RENDERER_FORCE_SHM`). Either variable set by the user is respected.
+
+### Changed
+
+- The Home page has a thick banner across the top of the window, as the cover of Soplos ISO Builder 3.0: the logo, the welcome title, the edition and the text are inside it, with the Install and Keep trying buttons, and the cards of the system and the links go below.
+- The other pages have a thin fixed banner with the icon and the title of the page, under the window buttons, and the image of the banners is centered. Help stays in the controls of the banner of the Rescue page.
+- New screenshots.
+
 ## [3.0.0] - 2026-11-17
 
 First stable release.
