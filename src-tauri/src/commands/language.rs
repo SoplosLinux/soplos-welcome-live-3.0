@@ -157,7 +157,7 @@ pub fn language_step(step: String, lang: String, locale: String, layout: String)
             Ok(())
         }
         "bookmarks" => {
-            if matches!(desktop_environment().as_str(), "gnome" | "xfce") {
+            if matches!(desktop_environment().as_str(), "gnome" | "xfce" | "sway") {
                 update_gtk_bookmarks();
             }
             Ok(())
@@ -344,6 +344,9 @@ fn apply_user_settings(locale: &str, layout: &str) {
         }
         "xfce" => {
             run_quiet("xfconf-query", &["-c", "keyboard-layout", "-p", "/Default/XkbLayout", "-s", layout]);
+        }
+        "sway" => {
+            run_quiet("swaymsg", &["input", "type:keyboard", "xkb_layout", layout]);
         }
         _ => {}
     }

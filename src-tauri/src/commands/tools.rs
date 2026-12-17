@@ -255,6 +255,60 @@ fn kde_set(resolution: &str) -> Result<(), String> {
     }
 }
 
+fn sway_outputs() -> Option<Vec<Value>> {
+    let text = run_text("swaymsg", &["-t", "get_outputs"])?;
+    serde_json::from_str(&text).ok()
+}
+
+fn sway_info() -> ResolutionInfo {
+    let Some(outputs) = sway_outputs() else {
+        return ResolutionInfo { available: Vec::new(), current: None, supported: false };
+    };
+    let mut available = Vec::new();
+    let mut current = None;
+    for out in outputs {
+        if !out.get("active").and_then(|v| v.as_bool()).unwrap_or(false) {
+            continue;
+        }
+        if current.is_none() {
+            if let Some(cm) = out.get("current_mode") {
+                if let (Some(w), Some(h)) = (cm.get("width").and_then(|v| v.as_u64()), cm.get("height").and_then(|v| v.as_u64())) {
+                    current = Some(format!("{w}x{h}"));
+                }
+            }
+        }
+        for mode in out.get("modes").and_then(|v| v.as_array()).into_iter().flatten() {
+            if let (Some(w), Some(h)) = (mode.get("width").and_then(|v| v.as_u64()), mode.get("height").and_then(|v| v.as_u64())) {
+                available.push(format!("{w}x{h}"));
+            }
+        }
+    }
+    ResolutionInfo { available: sorted_unique(available), current, supported: true }
+}
+
+fn sway_set(resolution: &str) -> Result<(), String> {
+    let outputs = sway_outputs().ok_or_else(|| "swaymsg is not available".to_string())?;
+    let mut applied = false;
+    for out in outputs {
+        if !out.get("active").and_then(|v| v.as_bool()).unwrap_or(false) {
+            continue;
+        }
+        let Some(name) = out.get("name").and_then(|v| v.as_str()) else { continue };
+        let status = Command::new("swaymsg")
+            .args(["output", name, "mode", resolution])
+            .status()
+            .map_err(|e| e.to_string())?;
+        if status.success() {
+            applied = true;
+        }
+    }
+    if applied {
+        Ok(())
+    } else {
+        Err("swaymsg output mode failed".to_string())
+    }
+}
+
 #[tauri::command(async)]
 pub fn get_resolution_info() -> ResolutionInfo {
     if display_protocol() == "x11" {
@@ -262,6 +316,9 @@ pub fn get_resolution_info() -> ResolutionInfo {
     }
     if desktop_environment() == "kde" {
         return kde_info();
+    }
+    if desktop_environment() == "sway" {
+        return sway_info();
     }
     ResolutionInfo { available: Vec::new(), current: None, supported: false }
 }
@@ -279,6 +336,9 @@ pub fn set_resolution(resolution: String) -> Result<(), String> {
     }
     if desktop_environment() == "kde" {
         return kde_set(&resolution);
+    }
+    if desktop_environment() == "sway" {
+        return sway_set(&resolution);
     }
     Err("unsupported".to_string())
 }

@@ -581,6 +581,7 @@ printf '%s\n' {done_message}
     let terminals: Vec<(&str, Vec<String>)> = {
         let title_arg = format!("--title={title}");
         vec![
+            ("soplos-terminal", vec!["-e".into(), "bash".into(), script_arg.clone()]),
             ("ghostty", vec![title_arg.clone(), "-e".into(), "bash".into(), script_arg.clone()]),
             ("kitty", vec!["--title".into(), title.clone(), "bash".into(), script_arg.clone()]),
             ("xfce4-terminal", vec![title_arg, "-e".into(), format!("bash {script_arg}")]),
@@ -598,7 +599,8 @@ printf '%s\n' {done_message}
         "xfce" => &["ghostty", "kitty", "xfce4-terminal", "xterm", "uterm", "alacritty", "gnome-terminal"],
         "kde" => &["ghostty", "konsole", "alacritty", "xterm", "uterm", "kitty"],
         "gnome" => &["ghostty", "gnome-terminal", "ptyxis", "alacritty", "xterm", "uterm"],
-        _ => &["ghostty", "kitty", "xfce4-terminal", "konsole", "gnome-terminal", "ptyxis", "xterm"],
+        "sway" => &["soplos-terminal", "ghostty", "kitty", "alacritty"],
+        _ => &["soplos-terminal", "ghostty", "kitty", "xfce4-terminal", "konsole", "gnome-terminal", "ptyxis", "xterm"],
     };
 
     for name in order {

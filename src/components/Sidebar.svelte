@@ -58,6 +58,7 @@
     gnome: "GNOME",
     kde: "Plasma",
     xfce: "Xfce",
+    sway: "Sway",
     unknown: "",
   };
   const PROTO_LABELS: Record<string, string> = {

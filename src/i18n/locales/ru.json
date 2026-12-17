@@ -49,7 +49,8 @@
     "editions": {
       "tyron": "Выпуск Tyron · Xfce",
       "tyson": "Выпуск Tyson · Plasma",
-      "boro": "Выпуск Boro · GNOME"
+      "boro": "Выпуск Boro · GNOME",
+      "sway": "Выпуск Sway"
     },
     "system": {
       "cpu": "Процессор",

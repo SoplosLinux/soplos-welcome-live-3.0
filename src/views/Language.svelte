@@ -3,7 +3,7 @@
   import { _ } from "svelte-i18n";
   import Modal from "../components/Modal.svelte";
   import { api } from "../lib/api";
-  import { LOCALE_NAMES, type SupportedLocale } from "../i18n";
+  import { LOCALE_NAMES, setLocale, type SupportedLocale } from "../i18n";
   import { REGIONS, applySystemLanguage, type Region } from "../lib/systemLanguage";
 
   const ORDER: SupportedLocale[] = ["es", "en", "de", "fr", "it", "pt", "ro", "ru"];
@@ -63,10 +63,15 @@
   async function apply() {
     applying = true;
     errorText = "";
+    setLocale(language);
     try {
       await applySystemLanguage(language, region, layout, (label) => (stepLabel = label));
+      current = language;
+      currentRegion = region;
+      currentLayout = layout;
     } catch (error) {
       errorText = String(error);
+    } finally {
       applying = false;
     }
   }

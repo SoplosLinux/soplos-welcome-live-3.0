@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [3.0.0-4] - 2026-12-17
+
+### Fixed
+
+- The cover of the Sway live session showed the raw text `home.editions.sway` instead of the name of the edition. The name of the edition is translated now in the 8 languages of the application.
+- The language selector of the Language page now applies the language to the interface as well, not only to the system.
+
+## [3.0.0-3] - 2026-12-17
+
+### Added
+
+- Support for Soplos Linux Sway (`sway`) edition and `SWAYSOCK` / `XDG_CURRENT_DESKTOP=sway`
+  detection.
+- Live keyboard layout switching via `swaymsg input type:keyboard xkb_layout`, Thunar GTK
+  bookmark updates on Sway, `soplos-terminal` in the rescue terminal list, and display
+  resolution control via `swaymsg -t get_outputs` / `swaymsg output <name> mode <WxH>`.
+
 ## [3.0.0-2] - 2026-12-09
 
 ### Fixed

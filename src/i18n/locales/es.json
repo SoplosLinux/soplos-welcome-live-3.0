@@ -49,7 +49,8 @@
     "editions": {
       "tyron": "Edición Tyron · Xfce",
       "tyson": "Edición Tyson · Plasma",
-      "boro": "Edición Boro · GNOME"
+      "boro": "Edición Boro · GNOME",
+      "sway": "Edición Sway"
     },
     "system": {
       "cpu": "Procesador",
