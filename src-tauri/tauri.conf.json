@@ -60,7 +60,8 @@
         "recommends": [
           "gparted",
           "soplos-linux-installer",
-          "numlockx"
+          "numlockx",
+          "wlr-randr"
         ],
         "changelog": "../CHANGELOG.md",
         "desktopTemplate": "resources/debian/soplos-welcome-live.desktop.hbs",

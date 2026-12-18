@@ -222,14 +222,14 @@
   <releases>
     <release version="3.0.0-5" date="2026-12-18">
       <description>
-        <p>The screen resolution card works on GNOME.</p>
-        <p xml:lang="es">La tarjeta de resolución de pantalla funciona en GNOME.</p>
-        <p xml:lang="fr">La carte de résolution d’écran fonctionne sous GNOME.</p>
-        <p xml:lang="pt">O cartão de resolução do ecrã funciona no GNOME.</p>
-        <p xml:lang="de">Die Karte für die Bildschirmauflösung funktioniert unter GNOME.</p>
-        <p xml:lang="it">La scheda della risoluzione dello schermo funziona su GNOME.</p>
-        <p xml:lang="ro">Cardul de rezoluție a ecranului funcționează pe GNOME.</p>
-        <p xml:lang="ru">Карточка разрешения экрана работает в GNOME.</p>
+        <p>The screen resolution card works on GNOME and on Xfce over Wayland.</p>
+        <p xml:lang="es">La tarjeta de resolución de pantalla funciona en GNOME y en Xfce sobre Wayland.</p>
+        <p xml:lang="fr">La carte de résolution d’écran fonctionne sous GNOME et sous Xfce sur Wayland.</p>
+        <p xml:lang="pt">O cartão de resolução do ecrã funciona no GNOME e no Xfce sobre Wayland.</p>
+        <p xml:lang="de">Die Karte für die Bildschirmauflösung funktioniert unter GNOME und unter Xfce auf Wayland.</p>
+        <p xml:lang="it">La scheda della risoluzione dello schermo funziona su GNOME e su Xfce su Wayland.</p>
+        <p xml:lang="ro">Cardul de rezoluție a ecranului funcționează pe GNOME și pe Xfce sub Wayland.</p>
+        <p xml:lang="ru">Карточка разрешения экрана работает в GNOME и в Xfce на Wayland.</p>
         <ul>
           <li>Fixed: on GNOME (the Boro edition, always on Wayland) the screen resolution card said it was not available on this desktop. It now shows the list of modes of the connected displays and the current one.</li>
           <li xml:lang="es">Corregido: en GNOME (la edición Boro, siempre en Wayland) la tarjeta de resolución de pantalla decía que no estaba disponible en este escritorio. Ahora muestra la lista de modos de las pantallas conectadas y el actual.</li>
@@ -263,6 +263,14 @@
           <li xml:lang="it">Modificato: quando una dimensione è offerta con più frequenze di aggiornamento viene scelta la più alta, e la modifica viene salvata come configurazione dello schermo della sessione.</li>
           <li xml:lang="ro">Modificat: când o dimensiune este oferită cu mai multe rate de reîmprospătare, se alege cea mai mare, iar schimbarea este salvată ca configurație de ecran a sesiunii.</li>
           <li xml:lang="ru">Изменено: если размер доступен с несколькими частотами обновления, выбирается наивысшая, а изменение сохраняется как конфигурация экранов сеанса.</li>
+          <li>Added: on Xfce over Wayland (the Tyron edition with the xfwl4 compositor) the card was not available either. It now lists the modes and changes the resolution with wlr-randr, through the wlr-output-management protocol that xfwl4 implements.</li>
+          <li xml:lang="es">Añadido: en Xfce sobre Wayland (la edición Tyron con el compositor xfwl4) la tarjeta tampoco estaba disponible. Ahora lista los modos y cambia la resolución con wlr-randr, mediante el protocolo wlr-output-management que implementa xfwl4.</li>
+          <li xml:lang="fr">Ajouté : sous Xfce sur Wayland (l’édition Tyron avec le compositeur xfwl4), la carte n’était pas non plus disponible. Elle liste désormais les modes et change la résolution avec wlr-randr, via le protocole wlr-output-management que xfwl4 implémente.</li>
+          <li xml:lang="pt">Adicionado: no Xfce sobre Wayland (a edição Tyron com o compositor xfwl4) o cartão também não estava disponível. Agora lista os modos e altera a resolução com o wlr-randr, através do protocolo wlr-output-management que o xfwl4 implementa.</li>
+          <li xml:lang="de">Hinzugefügt: Unter Xfce auf Wayland (der Tyron-Edition mit dem Compositor xfwl4) war die Karte ebenfalls nicht verfügbar. Sie listet jetzt die Modi auf und ändert die Auflösung mit wlr-randr über das Protokoll wlr-output-management, das xfwl4 implementiert.</li>
+          <li xml:lang="it">Aggiunto: su Xfce su Wayland (l’edizione Tyron con il compositor xfwl4) la scheda non era disponibile nemmeno. Ora elenca le modalità e cambia la risoluzione con wlr-randr, tramite il protocollo wlr-output-management che xfwl4 implementa.</li>
+          <li xml:lang="ro">Adăugat: pe Xfce sub Wayland (ediția Tyron cu compozitorul xfwl4) cardul nu era disponibil nici el. Acum listează modurile și schimbă rezoluția cu wlr-randr, prin protocolul wlr-output-management pe care îl implementează xfwl4.</li>
+          <li xml:lang="ru">Добавлено: в Xfce на Wayland (выпуск Tyron с композитором xfwl4) карточка также была недоступна. Теперь она показывает режимы и меняет разрешение с помощью wlr-randr через протокол wlr-output-management, который реализует xfwl4.</li>
           <li>Unchanged: the resolution routes for X11, Plasma and Sway work as before.</li>
           <li xml:lang="es">Sin cambios: las vías de resolución para X11, Plasma y Sway funcionan como antes.</li>
           <li xml:lang="fr">Inchangé : les voies de résolution pour X11, Plasma et Sway fonctionnent comme avant.</li>

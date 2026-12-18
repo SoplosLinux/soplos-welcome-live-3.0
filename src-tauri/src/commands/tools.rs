@@ -1,7 +1,8 @@
 // GParted, the hardware summary and the screen resolution of the live session.
 // Ported from 2.x's main_window.py and utils/display_manager.py. The
 // resolution works on X11 (xrandr), on Plasma (kscreen-doctor), on Sway
-// (swaymsg) and on GNOME (the Mutter D-Bus service, as 2.x did).
+// (swaymsg), on GNOME (the Mutter D-Bus service, as 2.x did) and on Xfce over
+// Wayland (wlr-randr).
 
 use serde::Serialize;
 use serde_json::Value;
@@ -310,6 +311,104 @@ fn sway_set(resolution: &str) -> Result<(), String> {
     }
 }
 
+// Xfce on Wayland (xfwl4) speaks wlr-output-management, which wlr-randr drives.
+struct WlrOutput {
+    name: String,
+    enabled: bool,
+    // (width, height, refresh in Hz, is the current mode)
+    modes: Vec<(u64, u64, f64, bool)>,
+}
+
+/// One line of the Modes list: "1920x1080 px, 60.000000 Hz (preferred, current)".
+fn wlr_mode(line: &str) -> Option<(u64, u64, f64, bool)> {
+    let (size, rest) = line.split_once(" px, ")?;
+    let (w, h) = size.split_once('x')?;
+    let hz = rest.split_whitespace().next()?.parse::<f64>().ok()?;
+    Some((w.parse().ok()?, h.parse().ok()?, hz, line.contains("current")))
+}
+
+fn wlr_outputs() -> Option<Vec<WlrOutput>> {
+    let text = run_text("wlr-randr", &[])?;
+    let mut outputs: Vec<WlrOutput> = Vec::new();
+    let mut in_modes = false;
+    for line in text.lines() {
+        if line.trim().is_empty() {
+            continue;
+        }
+        // An output starts at column 0, its properties are indented.
+        if !line.starts_with(' ') {
+            let name = line.split_whitespace().next()?.to_string();
+            outputs.push(WlrOutput { name, enabled: true, modes: Vec::new() });
+            in_modes = false;
+            continue;
+        }
+        let Some(output) = outputs.last_mut() else { continue };
+        let text = line.trim();
+        if let Some(value) = text.strip_prefix("Enabled:") {
+            output.enabled = value.trim() == "yes";
+            in_modes = false;
+        } else if text == "Modes:" {
+            in_modes = true;
+        } else if in_modes {
+            match wlr_mode(text) {
+                Some(mode) => output.modes.push(mode),
+                None => in_modes = false,
+            }
+        }
+    }
+    if outputs.is_empty() {
+        None
+    } else {
+        Some(outputs)
+    }
+}
+
+fn wlr_info() -> ResolutionInfo {
+    let Some(outputs) = wlr_outputs() else {
+        return ResolutionInfo { available: Vec::new(), current: None, supported: false };
+    };
+    let mut available = Vec::new();
+    let mut current = None;
+    for output in outputs.iter().filter(|o| o.enabled) {
+        for (w, h, _, is_current) in &output.modes {
+            available.push(format!("{w}x{h}"));
+            if *is_current && current.is_none() {
+                current = Some(format!("{w}x{h}"));
+            }
+        }
+    }
+    ResolutionInfo { available: sorted_unique(available), current, supported: true }
+}
+
+fn wlr_set(resolution: &str) -> Result<(), String> {
+    let (w, h) = resolution.split_once('x').ok_or("invalid resolution")?;
+    let (w, h): (u64, u64) = (w.parse().map_err(|_| "invalid resolution")?, h.parse().map_err(|_| "invalid resolution")?);
+    let outputs = wlr_outputs().ok_or_else(|| "wlr-randr is not available".to_string())?;
+    let mut applied = false;
+    for output in outputs.iter().filter(|o| o.enabled) {
+        // The highest refresh rate wins for the wanted size.
+        let best = output
+            .modes
+            .iter()
+            .filter(|m| m.0 == w && m.1 == h)
+            .map(|m| m.2)
+            .fold(None, |acc: Option<f64>, hz| Some(acc.map_or(hz, |a| a.max(hz))));
+        let Some(hz) = best else { continue };
+        let status = Command::new("wlr-randr")
+            .args(["--output", &output.name, "--mode", &format!("{w}x{h}@{hz:.3}Hz")])
+            .status()
+            .map_err(|e| e.to_string())?;
+        if status.success() {
+            applied = true;
+        }
+    }
+    if applied {
+        Ok(())
+    } else {
+        Err("wlr-randr --mode failed".to_string())
+    }
+}
+
 // GNOME: org.gnome.Mutter.DisplayConfig, the same service 2.x used.
 const MUTTER_DEST: &str = "org.gnome.Mutter.DisplayConfig";
 const MUTTER_PATH: &str = "/org/gnome/Mutter/DisplayConfig";
@@ -431,6 +530,9 @@ pub fn get_resolution_info() -> ResolutionInfo {
     if desktop_environment() == "gnome" {
         return gnome_info();
     }
+    if desktop_environment() == "xfce" {
+        return wlr_info();
+    }
     ResolutionInfo { available: Vec::new(), current: None, supported: false }
 }
 
@@ -453,6 +555,9 @@ pub fn set_resolution(resolution: String) -> Result<(), String> {
     }
     if desktop_environment() == "gnome" {
         return gnome_set(&resolution);
+    }
+    if desktop_environment() == "xfce" {
+        return wlr_set(&resolution);
     }
     Err("unsupported".to_string())
 }
