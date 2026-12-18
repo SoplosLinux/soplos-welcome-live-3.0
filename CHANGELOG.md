@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [3.0.0-5] - 2026-12-18
+
+### Fixed
+
+- On GNOME (the Boro edition, always on Wayland) the screen resolution card said it was not available on this desktop. It now shows the list of modes of the connected displays and the current one.
+
+### Added
+
+- The resolution is changed through the Mutter display service (`org.gnome.Mutter.DisplayConfig`, via `zbus`), the same route 2.x used, so it works on Wayland without extra tools.
+
+### Changed
+
+- When the size is changed, the position, scale, rotation and primary display of every screen are kept; only the mode is replaced.
+- When a size is offered with several refresh rates, the highest one is chosen, and the change is saved as the display configuration of the session (persistent method of `ApplyMonitorsConfig`).
+- The resolution routes for X11, Plasma and Sway are unchanged.
+
 ## [3.0.0-4] - 2026-12-17
 
 ### Fixed

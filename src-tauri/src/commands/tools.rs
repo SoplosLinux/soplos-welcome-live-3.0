@@ -1,10 +1,11 @@
 // GParted, the hardware summary and the screen resolution of the live session.
 // Ported from 2.x's main_window.py and utils/display_manager.py. The
-// resolution works on X11 (xrandr) and on Plasma (kscreen-doctor); the GNOME
-// route, which 2.x did through the Mutter D-Bus service, is not ported yet.
+// resolution works on X11 (xrandr), on Plasma (kscreen-doctor), on Sway
+// (swaymsg) and on GNOME (the Mutter D-Bus service, as 2.x did).
 
 use serde::Serialize;
 use serde_json::Value;
+use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
@@ -309,6 +310,113 @@ fn sway_set(resolution: &str) -> Result<(), String> {
     }
 }
 
+// GNOME: org.gnome.Mutter.DisplayConfig, the same service 2.x used.
+const MUTTER_DEST: &str = "org.gnome.Mutter.DisplayConfig";
+const MUTTER_PATH: &str = "/org/gnome/Mutter/DisplayConfig";
+
+type MutterProps = HashMap<String, zbus::zvariant::OwnedValue>;
+// (id, width, height, refresh, preferred scale, supported scales, properties)
+type MutterMode = (String, i32, i32, f64, f64, Vec<f64>, MutterProps);
+// ((connector, vendor, product, serial), modes, properties)
+type MutterMonitor = ((String, String, String, String), Vec<MutterMode>, MutterProps);
+// (x, y, scale, transform, primary, monitors, properties)
+type MutterLogical = (i32, i32, f64, u32, bool, Vec<(String, String, String, String)>, MutterProps);
+type MutterState = (u32, Vec<MutterMonitor>, Vec<MutterLogical>, MutterProps);
+
+fn mutter_connection() -> Option<zbus::blocking::Connection> {
+    zbus::blocking::Connection::session().ok()
+}
+
+fn mutter_state(conn: &zbus::blocking::Connection) -> Option<MutterState> {
+    let reply = conn
+        .call_method(Some(MUTTER_DEST), MUTTER_PATH, Some(MUTTER_DEST), "GetCurrentState", &())
+        .ok()?;
+    reply.body().deserialize::<MutterState>().ok()
+}
+
+fn mutter_flag(props: &MutterProps, key: &str) -> bool {
+    matches!(props.get(key).map(|v| &**v), Some(zbus::zvariant::Value::Bool(true)))
+}
+
+fn mutter_monitor<'a>(state: &'a MutterState, connector: &str) -> Option<&'a MutterMonitor> {
+    state.1.iter().find(|m| m.0 .0 == connector)
+}
+
+fn gnome_info() -> ResolutionInfo {
+    let unsupported = ResolutionInfo { available: Vec::new(), current: None, supported: false };
+    let Some(conn) = mutter_connection() else { return unsupported };
+    let Some(state) = mutter_state(&conn) else { return unsupported };
+    let mut available = Vec::new();
+    let mut current = None;
+    for logical in &state.2 {
+        for connector in &logical.5 {
+            let Some(monitor) = mutter_monitor(&state, &connector.0) else { continue };
+            for mode in &monitor.1 {
+                available.push(format!("{}x{}", mode.1, mode.2));
+                if current.is_none() && mutter_flag(&mode.6, "is-current") {
+                    current = Some(format!("{}x{}", mode.1, mode.2));
+                }
+            }
+        }
+    }
+    ResolutionInfo { available: sorted_unique(available), current, supported: true }
+}
+
+fn gnome_set(resolution: &str) -> Result<(), String> {
+    use zbus::zvariant::Value;
+    let (w, h) = {
+        let mut parts = resolution.split('x').filter_map(|p| p.parse::<i32>().ok());
+        (parts.next().ok_or("invalid resolution")?, parts.next().ok_or("invalid resolution")?)
+    };
+    let conn = mutter_connection().ok_or_else(|| "the session bus is not available".to_string())?;
+    let state = mutter_state(&conn).ok_or_else(|| "Mutter did not answer".to_string())?;
+
+    let mut changed = false;
+    let mut logicals: Vec<(i32, i32, f64, u32, bool, Vec<(String, String, HashMap<String, Value>)>)> = Vec::new();
+    for logical in &state.2 {
+        let mut monitors = Vec::new();
+        for connector in &logical.5 {
+            let Some(monitor) = mutter_monitor(&state, &connector.0) else { continue };
+            // The highest refresh rate wins for the wanted size.
+            let wanted = monitor
+                .1
+                .iter()
+                .filter(|m| m.1 == w && m.2 == h)
+                .max_by(|a, b| a.3.partial_cmp(&b.3).unwrap_or(std::cmp::Ordering::Equal));
+            let mode_id = match wanted {
+                Some(mode) => {
+                    changed = true;
+                    mode.0.clone()
+                }
+                // Another size on this output: keep the mode it has now.
+                None => match monitor.1.iter().find(|m| mutter_flag(&m.6, "is-current")) {
+                    Some(mode) => mode.0.clone(),
+                    None => continue,
+                },
+            };
+            monitors.push((connector.0.clone(), mode_id, HashMap::new()));
+        }
+        if !monitors.is_empty() {
+            logicals.push((logical.0, logical.1, logical.2, logical.3, logical.4, monitors));
+        }
+    }
+    if !changed {
+        return Err("resolution not offered by Mutter".to_string());
+    }
+
+    // Method 2 is persistent, as in 2.x.
+    let props: HashMap<String, Value> = HashMap::new();
+    conn.call_method(
+        Some(MUTTER_DEST),
+        MUTTER_PATH,
+        Some(MUTTER_DEST),
+        "ApplyMonitorsConfig",
+        &(state.0, 2u32, logicals, props),
+    )
+    .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 #[tauri::command(async)]
 pub fn get_resolution_info() -> ResolutionInfo {
     if display_protocol() == "x11" {
@@ -319,6 +427,9 @@ pub fn get_resolution_info() -> ResolutionInfo {
     }
     if desktop_environment() == "sway" {
         return sway_info();
+    }
+    if desktop_environment() == "gnome" {
+        return gnome_info();
     }
     ResolutionInfo { available: Vec::new(), current: None, supported: false }
 }
@@ -339,6 +450,9 @@ pub fn set_resolution(resolution: String) -> Result<(), String> {
     }
     if desktop_environment() == "sway" {
         return sway_set(&resolution);
+    }
+    if desktop_environment() == "gnome" {
+        return gnome_set(&resolution);
     }
     Err("unsupported".to_string())
 }
