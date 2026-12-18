@@ -14,14 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Added
 
 - The resolution is changed through the Mutter display service (`org.gnome.Mutter.DisplayConfig`, via `zbus`), the same route 2.x used, so it works on Wayland without extra tools.
-
 - On Xfce over Wayland (the Tyron edition with the xfwl4 compositor) the card was not available either. It now lists the modes and changes the resolution with `wlr-randr`, through the `wlr-output-management` protocol that xfwl4 implements. `wlr-randr` is a recommended package of the .deb.
 
 ### Changed
 
 - When the size is changed, the position, scale, rotation and primary display of every screen are kept; only the mode is replaced.
 - When a size is offered with several refresh rates, the highest one is chosen, and the change is saved as the display configuration of the session (persistent method of `ApplyMonitorsConfig`).
-- The resolution routes for X11, Plasma and Sway are unchanged.
 
 ## [3.0.0-4] - 2026-12-17
 

@@ -271,14 +271,6 @@
           <li xml:lang="it">Aggiunto: su Xfce su Wayland (l’edizione Tyron con il compositor xfwl4) la scheda non era disponibile nemmeno. Ora elenca le modalità e cambia la risoluzione con wlr-randr, tramite il protocollo wlr-output-management che xfwl4 implementa.</li>
           <li xml:lang="ro">Adăugat: pe Xfce sub Wayland (ediția Tyron cu compozitorul xfwl4) cardul nu era disponibil nici el. Acum listează modurile și schimbă rezoluția cu wlr-randr, prin protocolul wlr-output-management pe care îl implementează xfwl4.</li>
           <li xml:lang="ru">Добавлено: в Xfce на Wayland (выпуск Tyron с композитором xfwl4) карточка также была недоступна. Теперь она показывает режимы и меняет разрешение с помощью wlr-randr через протокол wlr-output-management, который реализует xfwl4.</li>
-          <li>Unchanged: the resolution routes for X11, Plasma and Sway work as before.</li>
-          <li xml:lang="es">Sin cambios: las vías de resolución para X11, Plasma y Sway funcionan como antes.</li>
-          <li xml:lang="fr">Inchangé : les voies de résolution pour X11, Plasma et Sway fonctionnent comme avant.</li>
-          <li xml:lang="pt">Sem alterações: as vias de resolução para X11, Plasma e Sway funcionam como antes.</li>
-          <li xml:lang="de">Unverändert: Die Auflösungswege für X11, Plasma und Sway funktionieren wie bisher.</li>
-          <li xml:lang="it">Invariato: le vie della risoluzione per X11, Plasma e Sway funzionano come prima.</li>
-          <li xml:lang="ro">Neschimbat: căile de rezoluție pentru X11, Plasma și Sway funcționează ca înainte.</li>
-          <li xml:lang="ru">Без изменений: способы смены разрешения для X11, Plasma и Sway работают как раньше.</li>
         </ul>
       </description>
     </release>
