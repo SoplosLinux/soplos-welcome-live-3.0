@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [3.0.0-6] - 2026-12-24
+
+### Optimized
+
+- The light or dark theme of the desktop is no longer asked every 4 seconds, which started a program each time. The app asks when it opens, when the desktop says that its theme changed and when the window gets the focus again, so the change is seen at once. The light/dark button works as before.
+- The icon of the About window was 1254 pixels for a place of 64. It is now 256 pixels and looks the same.
+
 ## [3.0.0-5] - 2026-12-18
 
 ### Fixed

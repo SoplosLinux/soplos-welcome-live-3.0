@@ -3236,8 +3236,9 @@ dependencies = [
 
 [[package]]
 name = "soplos-welcome-live"
-version = "3.0.0-5"
+version = "3.0.0-6"
 dependencies = [
+ "gtk",
  "serde",
  "serde_json",
  "tauri",
